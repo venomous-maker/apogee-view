@@ -1,7 +1,6 @@
 // template.grav — a template file as a tree of nodes: parsed once (text,
 // {{ echoes }}, @directives, <x-components>), rendered many times.
 import "std"
-import "apogee-http"
 import "expr.grav"
 import "eval.grav"
 
@@ -233,7 +232,7 @@ namespace apogee {
                     default: { let n = self.directive(tok, t); if (n != null) { out.push(n); } }
                 }
             }
-            if (ends.size() > 0) { self.fail(self.toks.size() > 0 ? self.toks[self.toks.size() - 1].line : 1, "missing @" + ends[ends.size() - 1]); }
+            if (!ends.isEmpty()) { self.fail(!self.toks.isEmpty() ? self.toks[self.toks.size() - 1].line : 1, "missing @" + ends[ends.size() - 1]); }
             return out;
         }
         private fn expect(end: string) {

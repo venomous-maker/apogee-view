@@ -9,7 +9,7 @@
 //   views.helper("money", fn(args: Array<any>, ctx: RenderContext) -> any { return formatMoney(args[0]) })
 //   return views.response(req, "users.show", {"user": user})
 import "std"
-import "apogee-http"
+import { FlashStore, HttpException, JsonWriter, Request, Response } from "apogee-http"
 import "expr.grav"
 import "eval.grav"
 import "template.grav"
@@ -223,7 +223,7 @@ namespace apogee {
         private fn foreach(n: TNode, ctx: RenderContext, out: StringBuilder) {
             let source = Eval.value(n.expr, ctx);
             let items = Eval.items(source);
-            if (items.size() == 0) { if (n.other != null) { self.nodes(n.other, ctx, out); } return; }
+            if (items.isEmpty()) { if (n.other != null) { self.nodes(n.other, ctx, out); } return; }
             let keys: Array<string> = null;
             if (source is HashMap<string, any> && n.names.size() > 1) { keys = (source as HashMap<string, any>).keys(); Sort.sort(keys); }
             let outer = ctx.loop;
@@ -264,7 +264,7 @@ namespace apogee {
             let view = Eval.text(Eval.value(n.exprs[0], ctx));
             let items = Eval.items(Eval.value(n.exprs[1], ctx));
             let itemName = n.exprs.size() > 2 ? Eval.text(Eval.value(n.exprs[2], ctx)) : "item";
-            if (items.size() == 0) {
+            if (items.isEmpty()) {
                 if (n.exprs.size() > 3) { out.append(self.renderPartial(Eval.text(Eval.value(n.exprs[3], ctx)), new HashMap<string, any>(), ctx)); }
                 return;
             }

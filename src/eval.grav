@@ -2,7 +2,7 @@
 // scopes, member access on maps, lists, strings and objects, operators,
 // helpers and filters.
 import "std"
-import "apogee-http"
+import { Request } from "apogee-http"
 import "expr.grav"
 
 namespace apogee {
@@ -194,8 +194,8 @@ namespace apogee {
             }
             if (obj is Array<any>) {
                 let a = obj as Array<any>;
-                if (name == "first") { return a.size() > 0 ? a[0] : null; }
-                if (name == "last") { return a.size() > 0 ? a[a.size() - 1] : null; }
+                if (name == "first") { return !a.isEmpty() ? a[0] : null; }
+                if (name == "last") { return !a.isEmpty() ? a[a.size() - 1] : null; }
                 return null;
             }
             if (obj is HashMap<string, string>) { return (obj as HashMap<string, string>).getOr(name, "") as any; }
@@ -240,9 +240,9 @@ namespace apogee {
             if (obj is Array<any>) {
                 let a = obj as Array<any>;
                 switch (name) {
-                    case "contains": return Eval.contains(a, args.size() > 0 ? args[0] : null)
-                    case "join": { let parts = new Array<string>(); for (x in a) { parts.push(Eval.text(x)); } return Str.join(parts, args.size() > 0 ? Eval.text(args[0]) : ", "); }
-                    case "isEmpty": return a.size() == 0
+                    case "contains": return Eval.contains(a, !args.isEmpty() ? args[0] : null)
+                    case "join": { let parts = new Array<string>(); for (x in a) { parts.push(Eval.text(x)); } return Str.join(parts, !args.isEmpty() ? Eval.text(args[0]) : ", "); }
+                    case "isEmpty": return a.isEmpty()
                     default: {}
                 }
             }

@@ -2,7 +2,7 @@
 // filter ({{ name | upper }} is upper(name)): text, numbers, dates, lists,
 // URLs, forms.
 import "std"
-import "apogee-http"
+import { FlashStore, HttpException, JsonWriter, TokenStore } from "apogee-http"
 import "expr.grav"
 import "eval.grav"
 import "factory.grav"
@@ -150,7 +150,7 @@ namespace apogee {
             let neg = v < 0.0;
             let x = neg ? 0.0 - v : v;
             let scale = 1.0;
-            for (i in 0..decimals) { scale = scale * 10.0; }
+            for (i in 0..decimals) { scale *= 10.0; }
             let r = Math.round(x * scale) / scale;
             let whole = Math.floor(r) as long;
             let digits = "${whole}";

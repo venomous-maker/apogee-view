@@ -10,7 +10,6 @@
 // reflection). Maps answer member access by key; `.length`/`.count` work on
 // strings, lists and maps.
 import "std"
-import "apogee-http"
 
 namespace apogee {
 
