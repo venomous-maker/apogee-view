@@ -101,6 +101,15 @@ A `ViewError` names the template and line:
 (3.5 KB) renders in about 280 µs. Escaping is one pass straight into the
 output.
 
+## Editors
+
+Grav's editor support (VS Code, Neovim, JetBrains: see Grav's
+`docs/tools/editors.md`) highlights `*.tpl.html` templates, shows the errors
+rendering would stop at as you type, outlines a template, and goes to the views
+it names (`@extends`, `@include`, `<x-alert>`). Its checker follows this
+package's parser: keep `editors/lsp/grav-template.js` in step when the syntax
+changes.
+
 ## Tests
 
 ```bash
