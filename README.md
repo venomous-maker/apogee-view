@@ -54,7 +54,7 @@ return views.response(req, "users.index", {"users": users})
   `@push`/`@prepend`/`@stack`, `@once`, `@set(total = a + b)`.
 - **Forms:** `@csrf`, `@method('PUT')`, `@error('email') {{ message }} @enderror`,
   `old('email')`, `@checked(cond)`, `@selected`, `@disabled`, `@readonly`,
-  `@required`, `@class({"active": on})`, `@json(data)`.
+  `@required`, `@class({"active": on})`, `@json(data)` (safe inside a `<script>`).
 - **Components:** `<x-alert type="error" :count="n">body</x-alert>` renders
   `components/alert`. Its attributes become variables (`:attr` ones are
   expressions; `data-id` becomes `dataId`), along with `attributes` (all of

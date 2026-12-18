@@ -132,3 +132,14 @@ test "templates are parsed once, and again when the file changes" {
     assertEq(f.render("_cache"), "two")
     new File(path).delete()
 }
+
+test "@json and | json are safe inside a script (issue #1)" {
+    let bad = "</script><script>alert(1)</script> & <!-- \u{2028}\u{2029} \u{2026} é"
+    let data: HashMap<string, any> = {"v": {"name": bad as any} as any}
+    let safe = "{\"name\":\"\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e \\u0026 \\u003c!-- \\u2028\\u2029 \u{2026} é\"}"
+    assertEq(s("<script>let a = @json(v);</script>", data), "<script>let a = " + safe + ";</script>")
+    assertEq(s("{!! v | json !!}", data), safe)
+    assertEq(s("{!! json(v) !!}", data), safe)
+    assertEq((Json.parse(safe)["name"]).asString(), bad)            // the same value
+    assertEq(s("@json(v)", {"v": [1 as any, "a" as any] as any}), "[1,\"a\"]")
+}

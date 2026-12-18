@@ -194,7 +194,7 @@ namespace apogee {
                         ctx.push(vars); self.nodes(n.body, ctx, out); ctx.pop();
                     } else if (n.other != null) { self.nodes(n.other, ctx, out); }
                 }
-                case 13: out.append(JsonWriter.encode(Eval.value(n.expr, ctx)))
+                case 13: out.append(ViewHelpers.json(Eval.value(n.expr, ctx)))
                 case 14: {
                     let v = Eval.value(n.expr, ctx);
                     for (i, c in n.exprs) { if (Eval.equal(v, Eval.value(c, ctx))) { self.nodes(n.bodies[i], ctx, out); return; } }

@@ -26,7 +26,7 @@ namespace apogee {
             h.put("count", fn(a: Array<any>, c: RenderContext) -> any { return Eval.size(arg(a, 0)); });
             h.put("default", fn(a: Array<any>, c: RenderContext) -> any { let v = arg(a, 0); return Eval.truthy(v) ? v : arg(a, 1); });
             h.put("e", fn(a: Array<any>, c: RenderContext) -> any { return HttpException.escape(Eval.text(arg(a, 0))); });
-            h.put("json", fn(a: Array<any>, c: RenderContext) -> any { return JsonWriter.encode(arg(a, 0)); });
+            h.put("json", fn(a: Array<any>, c: RenderContext) -> any { return ViewHelpers.json(arg(a, 0)); });
             h.put("join", fn(a: Array<any>, c: RenderContext) -> any {
                 let parts = new Array<string>();
                 for (x in Eval.items(arg(a, 0))) { parts.push(Eval.text(x)); }
@@ -111,6 +111,29 @@ namespace apogee {
                 start = i + 1;
             }
             if (start == 0) { out.append(s); } else if (start < n) { out.append(s[start..]); }
+        }
+        // JSON to write into a page: < > and & as \u escapes, so that a value holding
+        // "</script>" cannot end the script it is in, and U+2028 and U+2029, which end a
+        // line in older JavaScript. (All of them can only be inside strings.)
+        static fn json(v: any) -> string {
+            let s = JsonWriter.encode(v);
+            let sb: StringBuilder = null;
+            let start = 0;
+            for (i in 0..s.length) {
+                let c = s[i] as int & 255;
+                if (c != 60 && c != 62 && c != 38 && c != 0xE2) { continue; }
+                let n = 1;
+                let to = c == 60 ? "\\u003c" : (c == 62 ? "\\u003e" : "\\u0026");
+                if (c == 0xE2) {
+                    if (i + 2 >= s.length || (s[i + 1] as int & 255) != 0x80 || (s[i + 2] as int & 254) != 0xA8) { continue; }
+                    to = (s[i + 2] as int & 255) == 0xA8 ? "\\u2028" : "\\u2029";
+                    n = 3;
+                }
+                if (sb == null) { sb = new StringBuilder(); }
+                sb.append(s[start..i]).append(to);
+                start = i + n;
+            }
+            return sb == null ? s : sb.append(s[start..]).toString();
         }
         static fn csrfToken(ctx: RenderContext) -> string {
             if (ctx.request != null && ctx.request.session is TokenStore) { return (ctx.request.session as TokenStore).token(); }

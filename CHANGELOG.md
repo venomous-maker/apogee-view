@@ -6,6 +6,12 @@ compiler versions it builds with.
 
 ## Unreleased
 
+### Security
+
+- `@json(...)` and the `json` filter write `<`, `>` and `&` (and U+2028, U+2029) as
+  `\u` escapes, so a value holding `</script>` cannot end the script it is written into.
+  The value a script reads is the same. (Issue #1, reported by @Steiner-254.)
+
 ## 0.2.2 (2026-12-09)
 
 - Needs grav 1.15.0 or later: with 1.14, the standard library's `Pool` and
