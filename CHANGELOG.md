@@ -6,6 +6,8 @@ compiler versions it builds with.
 
 ## Unreleased
 
+## 0.3.0 (2026-12-18)
+
 ### Security
 
 - `@json(...)` and the `json` filter write `<`, `>` and `&` (and U+2028, U+2029) as
