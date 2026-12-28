@@ -143,3 +143,17 @@ test "@json and | json are safe inside a script (issue #1)" {
     assertEq((Json.parse(safe)["name"]).asString(), bad)            // the same value
     assertEq(s("@json(v)", {"v": [1 as any, "a" as any] as any}), "[1,\"a\"]")
 }
+
+test "a quote escaped inside a directive's arguments does not end the string" {
+    let data: HashMap<string, any> = {"v": "a\")"}
+    assertEq(s("@if(v == \"a\\\")\")yes@else no@endif", data), "yes")
+    assertEq(s("@if(v == 'it\\'s (')yes@else no@endif", data), " no")
+}
+
+test "text, tags and braces that mean nothing stay as they are; error lines count every line" {
+    let odd = "a { b } < c <y> {x} 5 < 6 & é\n\n  @unknown a@b.c <xy> {\n"
+    assertEq(s(odd), odd)
+    let msg = ""
+    try { s("x\n\n<p>\n{{ 1 }}\n text {{ broken( }}") } catch (e: ViewError) { msg = e.message() }
+    assertEq(Str.contains(msg, "(string):5"), true)
+}
