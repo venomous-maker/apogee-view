@@ -88,7 +88,10 @@ namespace apogee {
         private fn skip() { while (self.pos < self.src.length && (self.src[self.pos] as int) <= 32) { self.pos += 1; } }
         private fn peekIs(s: string) -> bool {
             self.skip();
-            return self.pos + s.length <= self.src.length && self.src[self.pos..self.pos + s.length] == s;
+            let n = s.length;
+            if (self.pos + n > self.src.length) { return false; }
+            for (i in 0..n) { if (self.src[self.pos + i] != s[i]) { return false; } }
+            return true;
         }
         private fn eat(s: string) -> bool { if (self.peekIs(s)) { self.pos += s.length; return true; } return false; }
         private fn word() -> string {
