@@ -15,7 +15,9 @@ namespace apogee {
         fn lookup(name: string) -> any {
             let s = self;
             while (s != null) {
-                if (s.vars.containsKey(name)) { return s.vars[name]; }
+                let vars = s.vars;
+                let v = vars.getOr(name, null);
+                if (v != null || vars.containsKey(name)) { return v; }     // (a variable can be null)
                 s = s.parent;
             }
             return null;

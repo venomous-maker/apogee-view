@@ -6,6 +6,21 @@ compiler versions it builds with.
 
 ## Unreleased
 
+### Added
+
+- `bench/view.grav`: benchmarks.
+
+### Changed
+
+- Rendering does about 8% less work (no measurable change in time), and parsing a template
+  no longer copies the rest of the file for every `{{`.
+
+### Fixed
+
+- An escaped quote inside a directive's arguments ended the string:
+  `@if(title == "a\")")` was an error. (In Grav's editor support, `grav-template.js`
+  follows this parser and needs the same change.)
+
 ## 0.3.0 (2026-12-18)
 
 ### Security

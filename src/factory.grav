@@ -150,7 +150,7 @@ namespace apogee {
 
         // ── nodes ──────────────────────────────────────────────────────────────
         fn nodes(list: Array<TNode>, ctx: RenderContext, out: StringBuilder) {
-            for (n in list) { self.node(n, ctx, out); }
+            for (n in list) { if (n.kind == 0) { out.append(n.text); } else { self.node(n, ctx, out); } }
         }
         private fn node(n: TNode, ctx: RenderContext, out: StringBuilder) {
             switch (n.kind) {
@@ -236,7 +236,7 @@ namespace apogee {
                     loop.index = i;
                     vars.put(n.names[0], x);
                     if (n.names.size() > 1) { vars.put(n.names[1], keys != null ? keys[i] as any : i as any); }
-                    vars.put("loop", loop);
+                    if (i == 0) { vars.put("loop", loop); }
                     self.nodes(n.body, ctx, out);
                 }
             } finally { ctx.pop(); ctx.loop = outer; }
