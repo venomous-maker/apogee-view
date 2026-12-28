@@ -1,0 +1,24 @@
+// grav bench bench/view.grav (from the package's folder) — what parsing and rendering templates cost.
+import "std"
+import "../src/all.grav"
+use apogee.*
+
+class B {
+    static n: long = 0
+    static views: ViewFactory = B.make(true)
+    static fixed: ViewFactory = B.make(false)
+    static users: HashMap<string, any> = B.data(100)
+    static src: string = Str.repeat("<li class=\"row\">{{ user.name | upper }} @if(user.admin)<b>admin</b>@endif</li>\n", 40)
+    static fn make(check: bool) -> ViewFactory {
+        let f = new ViewFactory(["tests/views"]); f.share("appName", "Shop"); f.assetRoot = "/static"; f.checkForChanges = check; return f
+    }
+    static fn data(n: int) -> HashMap<string, any> {
+        let list = new Array<any>()
+        for (i in 0..n) { let m = new HashMap<string, any>(); m.put("name", "User <${i}>"); m.put("admin", i % 3 == 0); list.push(m) }
+        let out = new HashMap<string, any>(); out.put("users", list); return out
+    }
+}
+bench "a page: layout, 100 rows, include, stacks" { B.n += B.views.render("users.index", B.users).length }
+bench "the same, files not checked" { B.n += B.fixed.render("users.index", B.users).length }
+bench "a small partial" { B.n += B.fixed.render("partials.footer", {"year": 2026}).length }
+bench "parse 40 lines" { B.n += TemplateParser.parse(B.src, "b").nodes.size() }
